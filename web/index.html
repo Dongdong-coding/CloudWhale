@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1">
+<meta name="theme-color" content="#071a43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="구름고래">
+<meta name="color-scheme" content="light">
+<title>구름고래</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=18">
+<link rel="icon" href="icon192.png?v=18">
+<link id="install" rel="manifest" crossorigin="use-credentials">
+<link rel="stylesheet" href="game.css?v=18">
+<link rel="preload" href="art/cave.webp?v=18" as="image">
+<script defer src="surfaces.js?v=18"></script>
+<script defer src="ice.js?v=18"></script>
+<script defer src="duel.js?v=18"></script>
+<script defer src="course.js?v=18"></script>
+<script defer src="flight.js?v=18"></script>
+<script defer src="impact.js?v=18"></script>
+<script defer src="bell.js?v=18"></script>
+<script defer src="crash.js?v=18"></script>
+<script defer src="race-cues.js?v=18"></script>
+<script defer src="fx.js?v=18"></script>
+<script defer src="crew.js?v=18"></script>
+<script defer src="race.js?v=18"></script>
+<script defer src="visuals.js?v=18"></script>
+<script defer src="ice-art.js?v=18"></script>
+<script defer src="profile.js?v=18"></script>
+<script defer src="online.js?v=18"></script>
+<script defer src="game.js?v=18"></script>
+</head>
+<body data-screen="loading">
+<main aria-label="구름고래 비행 게임">
+  <div id="worlds" aria-hidden="true"></div>
+  <canvas id="flight" aria-label="누르면 상승하고 손을 떼면 하강합니다. 강철 고리를 지날 때마다 가속하고 피해를 받으면 누적 가속이 사라집니다. 테두리를 피하세요. 날개를 모아 스킬을 쓰고 얼음벽을 피하세요. 주먹밥은 생명을 회복하고 보물상자에는 지도 조각이 있어요."></canvas>
+  <div id="hud" aria-label="비행 기록">
+    <div id="life" role="meter" aria-label="생명" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3"></div>
+    <div id="clock" role="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="14" r="8.3"/><path d="M9 2h6m-3 0v3m7 2 1-1m-8 4v4l3 2"/></svg><b>2:30</b></div>
+    <div id="distance"><b>0</b> m<small id="toBest" hidden></small></div>
+    <div id="track"><div><b id="rank"></b><span id="estimate"></span></div><div id="lane"><i></i><div id="markers"></div><b></b></div></div>
+    <div id="signal" hidden><strong>프로즌케이브</strong><div><i></i><i></i><i></i></div><b></b></div>
+    <div id="chase" hidden><span id="chaseTitle"></span><strong id="seconds"></strong><b id="chaseGap"></b></div>
+    <div id="frozen" hidden></div>
+    <div id="heat" role="meter" aria-label="피버" aria-valuemin="0" aria-valuemax="18">
+      <i></i><img src="art/mini-fever.webp?v=18" alt=""><b>피버</b>
+    </div>
+    <div id="route">
+      <span id="pace"></span>
+      <span id="rings" role="img" aria-label="고리 가속 0단">
+        <svg viewBox="0 0 26 26" aria-hidden="true"><ellipse cx="13" cy="13" rx="7" ry="10" fill="none" stroke="#ccedff" stroke-width="2.33"/></svg><b>0</b>
+      </span>
+      <span id="loot"><img src="art/mini-treasure.webp?v=18" alt="지도 조각"><b>0</b></span>
+    </div>
+    <div id="notice" role="status"></div>
+    <div id="score"><img src="art/mini-star.webp?v=18" alt="별"><b id="numbers">0</b></div>
+  </div>
+  <nav aria-label="게임 설정">
+    <button id="sound" class="round" aria-label="소리 끄기" aria-pressed="true">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 12h5l7-6v20l-7-6H3a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1"/>
+      <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path class="on" d="M19 11q5 5 0 10m4-14q9 9 0 18"/><path class="off" d="m20 12 8 8m-8 0 8-8"/></g></svg>
+    </button>
+    <button id="pause" class="round" aria-label="일시 정지" title="일시 정지 · P / Esc" aria-keyshortcuts="P">
+      <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><rect x="8" y="6" width="6" height="20" rx="1"/><rect x="18" y="6" width="6" height="20" rx="1"/></svg>
+    </button>
+  </nav>
+  <div id="pads" role="group" aria-label="비행 조작">
+    <button id="boost" class="pad" aria-label="누르는 동안 가속" aria-keyshortcuts="C ArrowRight">
+      <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+        <path d="M9 13Q6 8 12 8H20Q23 8 25 11L39 28Q42 32 39 36L25 53Q23 56 20 56H12Q6 56 9 51L23 32Z"/>
+        <path d="M32 13Q29 8 35 8H43Q46 8 48 11L61 28Q64 32 61 36L48 53Q46 56 43 56H35Q29 56 32 51L46 32Z"/>
+      </svg><kbd aria-hidden="true">C</kbd>
+    </button>
+    <button id="guard" class="pad" aria-label="방어막 사용" aria-keyshortcuts="Z">
+      <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round">
+        <path d="M32 5Q43 12 54 13C55 36 50 48 32 58C14 48 9 36 10 13Q21 12 32 5Z"/>
+        <path stroke="none" fill="currentColor" d="M32 16Q34 28 44 30Q34 31 32 44Q30 31 20 30Q30 28 32 16Z"/>
+      </svg><kbd aria-hidden="true">Z</kbd>
+    </button>
+    <button id="skill" title="아이템 사용 · 우클릭 / X" aria-label="아이템 사용" aria-keyshortcuts="X">
+      <span id="stock"><i></i><i></i><i></i></span><b></b><kbd aria-hidden="true">우클릭 · X</kbd>
+    </button>
+    <button id="up" class="pad" aria-label="누르는 동안 상승" aria-keyshortcuts="Space ArrowUp W">
+      <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+        <path d="M28 6Q32 2 36 6L58 30Q62 36 55 36H42V52Q42 58 36 58H28Q22 58 22 52V36H9Q2 36 6 30Z"/>
+      </svg><kbd aria-hidden="true">Space</kbd>
+    </button>
+  </div>
+  <div id="watch" hidden>
+    <button id="prevPilot" aria-label="이전 선수 관전">‹</button>
+    <img id="watchPic" alt=""><span><small>관전 중</small><b id="watchName"></b></span>
+    <button id="nextPilot" aria-label="다음 선수 관전">›</button>
+  </div>
+  <button id="accountButton">로그인 · 가입</button>
+  <section id="account" hidden role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <form id="pilotForm">
+      <button id="closeAccount" aria-label="닫기" type="button">×</button>
+      <h2 id="accountTitle"></h2>
+      <div id="playerStats" hidden>
+        <b id="level"></b><progress id="exp" max="100" value="0"></progress>
+        <div id="totals"></div><ol id="recent"></ol>
+      </div>
+      <label id="loginField">아이디<input id="loginName" name="username" minlength="6" maxlength="24" placeholder="영문, 숫자, 밑줄 6~24자" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label id="passwordField">비밀번호<input id="password" type="password" name="password" minlength="6" maxlength="72" placeholder="6자 이상" autocomplete="current-password"></label>
+      <label id="nickField">닉네임<input id="nickname" name="nickname" minlength="2" maxlength="10" autocomplete="nickname" placeholder="게임에 표시할 이름 2~10자"></label>
+      <p id="accountNote" role="status"></p>
+      <div><button type="submit" id="savePilot" class="play">로그인</button>
+      <button type="button" id="logout" hidden>로그아웃</button>
+      <button type="button" id="changeMode">가입하기</button></div>
+      <button type="button" id="removePilot" hidden>계정 삭제</button>
+    </form>
+  </section>
+  <section id="intro" aria-label="비행 시작">
+    <div id="courseName"><img src="art/caveIcon.webp?v=18" alt="">프로즌케이브</div>
+    <h1 aria-label="구름고래">
+      <svg viewBox="0 0 544 150" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <defs>
+          <linearGradient id="iceTitle" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="132">
+            <stop stop-color="#fff"/><stop offset=".55" stop-color="#f0fdff"/><stop offset="1" stop-color="#9fe9ff"/>
+          </linearGradient>
+          <g id="titleForm">
+            <path d="M34 28H114L110 62M22 79H125M74 80V124"/>
+            <path d="M163 19H244V39H163V59H244M152 80H255M163 101H244V125H163Z"/>
+            <path d="M296 28H375L370 82M326 67V111M284 112H387"/>
+            <path d="M415 30H453V66H415V104Q439 105 461 102M489 22V119M489 66H522M522 19V124"/>
+          </g>
+        </defs>
+        <use href="#titleForm" stroke="#061e51" stroke-width="34" y="6"/>
+        <use href="#titleForm" stroke="#125599" stroke-width="32"/>
+        <use href="#titleForm" stroke="url(#iceTitle)" stroke-width="16"/>
+      </svg>
+    </h1>
+    <div id="crew" role="group" aria-label="캐릭터 선택"></div>
+    <div id="ability" aria-label="단계별 스킬" aria-live="polite"></div>
+    <div id="launch">
+      <div><button id="start" class="play" disabled>준비 중…</button><button id="friends" class="play" disabled>친구와 대결</button></div>
+      <small id="rules" role="status">제한 시간 2분 30초</small><b id="personal">내 최고기록 0 m</b>
+    </div>
+  </section>
+  <section id="lobby" hidden>
+    <div class="hall">
+      <h2>프로즌케이브 대기실</h2>
+      <p id="waiting"></p>
+      <div id="seats"></div>
+      <div><button id="leave" class="play">나가기</button><button id="launchRace" class="play" disabled>출발</button></div>
+      <small id="lobbyHelp">같은 링크에서 친구와 대결을 누르면 모일 수 있어요.</small>
+    </div>
+  </section>
+  <section id="sheet" hidden>
+    <div>
+      <h2 id="heading"></h2>
+      <div id="recordLine" hidden></div>
+      <ol id="board" hidden></ol>
+      <b id="gain" hidden></b>
+      <p id="summary"></p>
+      <div id="options"><button id="choose" class="play">캐릭터 선택</button><button id="again" class="play">계속하기</button></div>
+    </div>
+  </section>
+  <noscript>게임을 하려면 자바스크립트를 켜 주세요.</noscript>
+</main>
+<audio id="music" src="skyride.mp3" loop preload="auto" playsinline></audio>
+</body>
+</html>
