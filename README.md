@@ -4,7 +4,7 @@
 
 **다른 컴퓨터에서 이어서 작업할 때는 [개발 매뉴얼](https://github.com/Dongdong-coding/CloudWhale/blob/dev/continue/DEVELOPMENT.md)을 먼저 열어 주세요.** `main`은 프로즌케이브 18버전의 기준 코드입니다. `dev/continue`에 로컬 서버와 개발 도구가 있습니다.
 
-GitHub에서 이 비공개 저장소에 접근할 수 있는 계정으로 로그인하고 Node.js 22.13 이상을 준비한 뒤 아래 명령을 실행하세요.
+저장소는 공개되어 있습니다. **GitHub 로그인 없이** HTTPS로 복제하고 최신 코드를 받을 수 있습니다. 원본에 푸시할 때는 쓰기 권한이 있는 계정으로 로그인하세요. Git과 Node.js 22.13 이상을 준비한 뒤 실행하세요.
 
 ```sh
 git clone --branch dev/continue https://github.com/Dongdong-coding/CloudWhale.git
