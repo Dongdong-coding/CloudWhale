@@ -2,7 +2,7 @@
 
 [아이폰과 컴퓨터에서 게임 열기](https://cloudwhale-skyride.cada-official.chatgpt.site/?race=18)
 
-**다른 컴퓨터에서 이어서 작업할 때는 [개발 매뉴얼](https://github.com/Dongdong-coding/CloudWhale/blob/dev/continue/DEVELOPMENT.md)을 먼저 열어 주세요.** `main`은 프로즌케이브 18버전의 기준 코드입니다. `dev/continue`에 로컬 서버와 개발 도구가 있습니다.
+**다른 컴퓨터에서 이어서 작업할 때는 [개발 매뉴얼](./DEVELOPMENT.md)을 먼저 열어 주세요.** `main`은 프로즌케이브 18버전의 기준 코드입니다. `dev/continue`에 로컬 서버와 개발 도구가 있습니다.
 
 GitHub에서 이 비공개 저장소에 접근할 수 있는 계정으로 로그인하고 Node.js 22.13 이상을 준비한 뒤 아래 명령을 실행하세요.
 
@@ -63,6 +63,6 @@ npm start
 - 캐릭터와 스킬, 아이템, 아이콘 원화는 `Design/*-hd.png`에 있다. sharp가 설치된 환경에서 `node tools/pack-racers.cjs`로 WebP와 앱 아이콘을 다시 만든다. [원화와 생성 프롬프트](Design/hd-prompts.md)를 참고한다.
 - `web`은 모바일 웹앱이다. 새 원화는 `Design/frozen-cave.png`와 `Design/cave-objects.png`다. `node tools/pack-cave.cjs`는 sharp로 이미지를 WebP로 패키징하고 구조물의 투명도에서 충돌 범위를 추출한다.
 - `Hosted/worker`에는 계정과 대기실 API가 있다. 비밀번호는 bcrypt로 해시하고 로그인 쿠키에 만료 기간을 둔다. 경기 진행은 각 기기에서 계산한다. 서버가 이동 범위를 확인하고 스킬 판정, 생명 교환, 최종 순위와 기록을 관리한다. 네트워크 지연에 따라 상대 위치 표시가 약간 늦어질 수 있다.
-- 배포본을 빌드할 때 프로젝트 루트에서 `rsync -a web/ Hosted/web/`로 맞춘 뒤 `Hosted`에서 `node build.cjs`를 실행한다. 계정과 온라인 경기는 DB 바인딩과 `Hosted/drizzle`의 마이그레이션이 필요하다. 브라우저에서 파일만 열면 기기 내 연습용으로 사용할 수 있다.
-- `ios/CloudWhale.xcodeproj`는 iOS 16 이상에서 같은 게임 주소를 열고, 처음 연결에 실패하면 앱에 포함한 웹 파일로 연습할 수 있게 한 프로젝트다. 압축을 풀고 ios와 web을 나란히 유지한다. Xcode에서 CloudWhale의 서명 팀과 번들 ID를 설정한다. ZIP은 소스 패키지다. Swift 구문과 프로젝트 설정을 검사했다. 이 환경에 iPhoneOS SDK가 없어 실기기 빌드와 설치는 확인하지 못했다.
+- 프로젝트 루트에서 `npm start`로 개발 서버를 시작한다. `npm run build`는 배포용 파일을 `build/dist/`에 생성한다. 로컬 계정과 온라인 경기에는 임시 SQLite를 사용하며, 공개 서버에는 DB 바인딩과 `Hosted/drizzle`의 마이그레이션이 필요하다.
+- `ios/CloudWhale.xcodeproj`는 iOS 16 이상에서 같은 게임 주소를 열고, 처음 연결에 실패하면 앱에 포함한 웹 파일로 연습할 수 있게 한 프로젝트다. `ios/`와 `web/`을 나란히 유지한다. Xcode에서 CloudWhale의 서명 팀과 번들 ID를 설정한다. 앱의 실행 주소와 빌드 절차는 [개발 매뉴얼](./DEVELOPMENT.md)을 참고한다.
 - `node tests/progression.cjs`로 캐릭터 스킬 12개, 큰 벽의 반복 파손 50곳, 작은 구조물 파괴, 150개 지형의 고리와 보물상자, 공격과 환생, 빙결과 기록, 추가 5초의 마지막 순간을 검사한다. `node tests/referee.cjs`로 온라인 도착 순서, 통신 지연, 경험치와 물 공격 판정을 검사한다. `node tests/accounts.cjs`는 Node 22.13 이상에서 임시 데이터베이스로 가입 조건과 기존 계정 로그인을 확인한다. WebKit에서 아이폰 가로·세로 화면, 상승 중 우클릭, 주먹밥 회복, 두 화면의 흡혈과 실드 해제, 씽싱의 맞바람과 불사조를 검사했다.

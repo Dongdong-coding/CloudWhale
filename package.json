@@ -1,0 +1,12 @@
+{
+  "name": "cloudwhale",
+  "description": "구름고래 · 프로즌케이브 로컬 개발 도구",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "build": "node tools/build-site.cjs && node --check build/dist/server/index.js",
+    "start": "npm run build && node tools/dev.mjs",
+    "test": "node tests/progression.cjs && node tests/referee.cjs && node tests/accounts.cjs && npm run build && node tests/local.mjs"
+  }
+}
