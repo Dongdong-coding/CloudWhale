@@ -5,7 +5,7 @@
 ## 1. 처음 한 번만 준비하기
 
 1. [Git](https://git-scm.com/downloads)과 [Node.js](https://nodejs.org/) 22.13 이상을 설치하세요. 이 프로젝트의 실행과 테스트에는 Node.js에 포함된 npm과 SQLite를 사용합니다.
-2. 비공개 저장소에 접근할 수 있는 GitHub 계정으로 로그인하세요. 터미널에서 GitHub CLI를 쓴다면 `gh auth login`에서 GitHub.com과 HTTPS를 선택하고 브라우저 인증을 마치세요. Git 인증 질문에도 동의하세요.
+2. 공개 저장소이므로 HTTPS를 쓰면 GitHub 로그인이나 토큰 없이 `clone`, `fetch`, `pull`을 할 수 있습니다. 다른 계정으로 로그인된 컴퓨터에서도 같은 주소로 받으세요.
 3. macOS 터미널이나 Windows PowerShell에서 프로젝트를 둘 상위 폴더로 이동한 뒤 아래 명령을 실행하세요.
 
 ```sh
@@ -20,11 +20,23 @@ npm start
 
 **GitHub Desktop을 쓴다면** File → Clone Repository에서 `Dongdong-coding/CloudWhale`을 선택하세요. 복제 후 Current Branch에서 `dev/continue`를 고르고 저장소 폴더를 터미널로 열어 `npm start`를 실행하세요.
 
+### Codex에 복사해서 붙여넣기
+
+```text
+구름고래(CloudWhale) 프로즌케이브 개발을 이어서 해줘.
+공개 저장소는 https://github.com/Dongdong-coding/CloudWhale.git 이고 작업 브랜치는 dev/continue야.
+현재 작업 폴더에 이 저장소가 없으면 HTTPS로 dev/continue 브랜치를 복제해 줘.
+이미 있으면 원격 주소와 git status를 확인하고, 기존 작업을 보존하며 dev/continue에서 git pull --ff-only origin dev/continue로 최신 코드를 받아 줘.
+README.md와 DEVELOPMENT.md를 읽고 Node.js 22.13 이상에서 npm test를 실행해 줘.
+npm start로 게임을 실행하고 브라우저에서 시작 화면을 확인한 뒤 테스트 결과와 로컬 주소를 알려줘.
+여기까지는 로그인이나 원격 푸시, 공개 배포 없이 진행해 줘.
+```
+
 ## 2. 컴퓨터를 옮길 때
 
 ### 작업을 마치는 컴퓨터
 
-터미널에서 `Ctrl+C`로 서버를 끄고, 현재 브랜치와 변경 파일을 확인하세요. 테스트가 성공하면 올릴 파일만 선택해서 커밋하세요. 아래 예시는 동동의 스킬을 수정한 경우입니다.
+터미널에서 `Ctrl+C`로 서버를 끄고, 현재 브랜치와 변경 파일을 확인하세요. 테스트가 성공하면 올릴 파일만 선택해서 커밋하세요. **원본에 푸시하려면 쓰기 권한이 있는 GitHub 계정으로 인증해야 합니다.** 로컬 작업과 커밋은 로그인 없이 가능하며, 저장소가 공개되어 있으므로 개인 정보나 인증 파일은 커밋에서 제외하세요. 아래 예시는 동동의 스킬을 수정한 경우입니다.
 
 ```sh
 git status -sb
@@ -108,7 +120,7 @@ macOS에서는 Xcode로 `ios/CloudWhale.xcodeproj`를 열고 CloudWhale 스킴�
 
 | 증상 | 해결 방법 |
 | --- | --- |
-| Repository not found | GitHub에서 [비공개 저장소](https://github.com/Dongdong-coding/CloudWhale)를 열 수 있는 계정인지 확인하세요. GitHub CLI 사용자는 `gh auth status`를 실행하세요. |
+| 복제할 때 로그인을 요구함 | `git clone --branch dev/continue https://github.com/Dongdong-coding/CloudWhale.git`을 사용하세요. 기존 복제본이 SSH 주소라면 이 프로젝트인지 확인한 뒤 `git remote set-url origin https://github.com/Dongdong-coding/CloudWhale.git`으로 전환하세요. |
 | package.json을 찾을 수 없음 | `git branch --show-current`로 `dev/continue`인지 확인하고 `README.md`와 `package.json`이 있는 폴더에서 실행하세요. |
 | node:sqlite 모듈 오류 | `node --version`을 확인하고 Node.js 22.13 이상으로 실행하세요. 실험 기능 경고만 표시되고 서버 주소가 뜨면 계속 진행할 수 있습니다. |
 | 8787 포트 사용 중 | `npm start -- 8790`을 실행하고 [다른 포트](http://127.0.0.1:8790/)로 여세요. |
